@@ -7,7 +7,7 @@ function Hero() {
                 Nail Salon &amp; Studio
             </p>
             <h1 className="font-serif text-5xl md:text-7xl font-bold leading-tight mb-6">
-                Pretty<span className="text-blush italic font-normal">Nails</span>
+                Pretty<span className="text-blush italic font-normal">Nails</span> Booking
             </h1>
             <p className="text-clay text-lg md:text-xl max-w-md leading-relaxed mb-10">
                 A little place to sit back, relax, and walk out with nails you'll love.

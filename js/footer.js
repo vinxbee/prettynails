@@ -10,7 +10,7 @@ function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                     <div>
                         <h3 className="font-serif text-xl font-semibold text-cream mb-3">
-                            Pretty<span className="text-blush italic font-normal">Nails</span>
+                            Pretty<span className="text-blush italic font-normal">Nails</span> Booking
                         </h3>
                         <p className="text-cream/50 text-sm leading-relaxed">
                             Your neighborhood nail spot.
@@ -47,7 +47,7 @@ function Footer() {
                 </div>
 
                 <div className="border-t border-cream/10 mt-10 pt-6 text-center text-cream/30 text-xs">
-                    &copy; {new Date().getFullYear()} PrettyNails
+                    &copy; {new Date().getFullYear()} PrettyNails Booking
                 </div>
             </div>
         </footer>
