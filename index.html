@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrettyNails — Nail Salon Booking</title>
+    <meta name="description" content="Book your next nail appointment at PrettyNails. Manicures, gel polish, extensions, and nail art at fair prices.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        sand: '#E8E0D4',
+                        taupe: '#B8A99A',
+                        clay: '#8C7B6B',
+                        espresso: '#2C2420',
+                        blush: '#D4A59A',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+    </style>
+</head>
+
+<body class="bg-cream text-espresso antialiased">
+    <div id="root"></div>
+
+    <!-- load components in order -->
+    <script type="text/babel" src="js/data.js"></script>
+    <script type="text/babel" src="js/hero.js"></script>
+    <script type="text/babel" src="js/services.js"></script>
+    <script type="text/babel" src="js/booking.js"></script>
+    <script type="text/babel" src="js/confirm.js"></script>
+    <script type="text/babel" src="js/footer.js"></script>
+    <script type="text/babel" src="js/app.js"></script>
+</body>
+</html>
