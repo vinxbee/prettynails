@@ -1,0 +1,1126 @@
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 1 
+CERTICODE SOLUTIONS 
+PROJECT CHARTER 
+Certicode Academy — Internal Learning & Career Pathway Platform 
+ 
+Project Title 
+Certicode Academy 
+Version 
+1.3 
+Organisation 
+Certicode 
+Date Issued 
+July 22, 2026 
+Project Manager 
+Juan Miguel Fegalan 
+Classification 
+Confidential — Internal 
+Project Start 
+July 22, 2026 
+Target Completion 
+August 10, 2026 
+Duration 
+20 calendar days (3 sprints) 
+Status 
+Initiating 
+1. Project Overview 
+Certicode Academy is an internal, full-stack learning management and career pathway platform for Certicode 
+Solutions. The platform centralises and formalises the company's training programs by mapping curriculum 
+milestones, technical documentation, and role-based training modules for every internal track. It bridges structured 
+education with real-world company workflows through a gamified, node-based progression interface. 
+The platform serves three distinct user groups. Members of the public and prospective enterprise clients access a 
+read-only landing page that displays Certicode's role catalog and interactive learning roadmaps — functioning as a 
+trust signal during sales engagements. Internal team members (interns and employees) access an authenticated 
+workspace to read official documentation, view code guidelines, and track their individual progress through node-
+based checklists. Project Managers and supervisors access a secure CMS dashboard to create and maintain 
+curriculum content. 
+The project runs from July 22 to August 10, 2026 — a 20-calendar-day window structured across three development 
+sprints plus a final QA and launch phase. 
+2. Objectives 
+• 
+Deliver a public-facing landing page with a role-based catalog and interactive node-tree learning maps by the 
+end of Sprint 1 (July 29). 
+• 
+Deliver a JWT-authenticated internal learning portal with a markdown module reader and real-time progress 
+tracking by the end of Sprint 2 (August 4). 
+• 
+Deliver a fully secured CMS admin dashboard for PM-controlled content management by the end of Sprint 3 
+(August 8). 
+• 
+Complete QA — manual testing, automated Postman suite validation, and security review — and deploy to 
+production by August 10. 
+• 
+Ensure all eight REST API endpoints defined in the project specification are built, tested, and documented in a 
+committed Postman collection. 
+• 
+Establish the platform as a dual-purpose internal training tool and external client-facing credibility asset. 
+ 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 2 
+3. Scope 
+3.1 In Scope — MVP Features 
+ 
+Module 
+Feature 
+Scope Detail 
+Public 
+Branding 
+Role-Based Catalog 
+Landing page listing all Certicode career tracks derived from core 
+competencies (e.g., Full-Stack Developer, QA, UI/UX Designer, AI 
+Automation). 
+Public 
+Branding 
+Interactive Node-Tree 
+Interface 
+Visual learning map per role, inspired by roadmap.sh. Each node represents 
+a skill, tool, or phase. Responsive across mobile, tablet, and desktop. Node 
+state rendered visually (Active, Locked, Completed). 
+Learning 
+Portal 
+Module Reader 
+Authenticated interface rendering official markdown documentation, code 
+guidelines, and testing or design protocols stored in the content_payload 
+field of roadmap_nodes. Slide-out drawer on node click. 
+Learning 
+Portal 
+Progress Tracking 
+Interactive checklist on nodes. Authenticated team members check off 
+completed modules. The user progress pivot table logs completion with a 
+timestamp. Profile progression metrics update in real time. 
+Admin 
+Dashboard 
+Content Management 
+System 
+Secure CMS workspace for PMs and supervisors. Admins create new 
+tracks, add and edit node milestones with markdown payloads and tool 
+arrays, and delete obsolete nodes. Access gated by JWT + PM role 
+middleware. 
+Learning 
+Portal 
+Video Hosting & 
+Streaming [OPTIONAL] 
+Curriculum videos are hosted and streamed directly within the module 
+reader (e.g., via an embedded player backed by a managed video service). 
+Supplements markdown documentation with instructional video content per 
+node. 
+Learning 
+Portal 
+Automated Certificate 
+Generation 
+[OPTIONAL] 
+On marking a track's final node complete, the system automatically 
+generates a completion certificate (PDF) for the trainee, tied to the 
+user_progress record for that track. 
+3.2 REST API Endpoints in Scope 
+All eight endpoints defined in the project specification are in scope. The table below maps each endpoint to its sprint 
+and responsible team. 
+ 
+Type 
+Endpoint 
+Description 
+Sprint 
+Owner 
+POST 
+/api/v1/auth/login 
+Authenticates users via 
+credentials and issues a JWT 
+payload. 
+Sprint 1 
+BE Dev 
+GET 
+/api/v1/tracks 
+Fetches all available tracks for 
+the public landing catalog. 
+Sprint 1 
+BE Dev 
+GET 
+/api/v1/tracks/{id}/nodes 
+Returns all nodes ordered by 
+phase_number. If 
+authenticated, includes the 
+user's completion state per 
+node. 
+Sprint 2 
+BE Dev 
+POST 
+/api/v1/nodes/{id}/toggle-
+complete 
+Upserts the user_progress 
+record for the authenticated 
+trainee, logging completion 
+timestamp. 
+Sprint 2 
+BE Dev 
+POST 
+/api/v1/admin/tracks 
+Provisions a new job track. JWT 
++ PM role enforced. 
+Sprint 3 
+BE Dev 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 3 
+POST 
+/api/v1/admin/nodes 
+Creates a new node milestone 
+with markdown curriculum. JWT 
++ PM role enforced. 
+Sprint 3 
+BE Dev 
+PUT 
+/api/v1/admin/nodes/{id} 
+Patches node content, tools 
+configuration, or markdown. 
+JWT + PM role enforced. 
+Sprint 3 
+BE Dev 
+DELETE 
+/api/v1/admin/nodes/{id} 
+Removes a node from the 
+structural tree. Cascade delete 
+on user_progress. JWT + PM 
+role enforced. 
+Sprint 3 
+BE Dev 
+3.3 Database Schema in Scope 
+Four tables are defined and in scope. All primary keys use UUID. Foreign keys cascade on delete. 
+ 
+Table 
+Key Fields 
+users 
+Standard Laravel auth fields (id UUID, name, email, password, role enum[trainee, pm], 
+timestamps). 
+profiles 
+1-to-1 with users. Stores extended profile data (position, cohort, joined_at). One profile per user. 
+roadmap_tracks 
+id (UUID), name (String, Unique), category (Enum: Engineering, Operations, Creative), description 
+(Text). 
+roadmap_nodes 
+id (UUID), track_id (FK → roadmap_tracks, Cascade Delete), title (String), phase_number 
+(Integer), content_payload (LongText/Markdown), tools_referenced (JSON). 
+user_progress 
+id (UUID), user_id (FK → users, Cascade Delete), node_id (FK → roadmap_nodes, Cascade 
+Delete), is_completed (Boolean, Default: false), completed_at (Timestamp, Nullable). Pivot table — 
+unique constraint on [user_id, node_id]. 
+3.4 Out of Scope 
+• 
+Native mobile application (iOS or Android). The platform is not a native app, but the web application must be 
+fully responsive for both desktop and mobile browsers. 
+• 
+Real-time messaging or notification system between team members. 
+• 
+Third-party LMS integrations (e.g., Moodle, Canvas, Google Classroom). 
+• 
+Public user self-registration — accounts are provisioned by the PM only. 
+• 
+Multi-language or internationalisation support. 
+ 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 4 
+4. Tech Stack 
+Layer 
+Technology 
+Notes 
+Frontend 
+Framework 
+React.js (Vite) 
+Vite for build tooling — fast HMR in development and optimised 
+production builds. All React components are functional with hooks 
+(no class components). Component architecture is organised by 
+feature (catalog, node-tree, module-reader, progress, admin). Client-
+side routing via React Router; shared/authenticated state handled 
+with React Context and hooks (no external state-management library 
+needed at this scale). API communication via Axios, with a 
+centralised instance that attaches the JWT bearer token to 
+authenticated requests. 
+Styling 
+Tailwind CSS 
+Utility-first CSS. Component-level styling only — no global 
+stylesheets except the Tailwind base layer. Responsive breakpoints 
+(sm, md, lg, xl) required on all views. A pre-built Tailwind-compatible 
+component library may be layered on top to speed up delivery; 
+options under consideration include 
+ 
+ daisyUI (daisyui.com/components),  
+Untitled UI React (untitledui.com/react/components),  
+Tailwind Plus UI Kit (tailwindcss.com/plus/ui-kit), 
+Astryx (astryx.atmeta.com), and HeroUI (heroui.com).  
+ 
+Final choice confirmed by the Fullstack Developers and UI/UX 
+Designer before Sprint 1 frontend build begins. 
+Backend 
+Framework 
+Laravel (Eloquent ORM) 
+Stateless REST API only — no Blade views. All routes under /api/v1/, 
+organised into resource controllers (AuthController, TrackController, 
+NodeController, AdminTrackController, AdminNodeController). 
+Eloquent handles all DB interactions; raw SQL queries are not 
+permitted in controllers. Request validation is handled via dedicated 
+Form Request classes, and responses are shaped with API 
+Resource classes for a consistent JSON contract across endpoints. 
+Authentication 
+JWT (JSON Web Tokens) 
+Stateless JWT issued on /auth/login. Recommended package: 
+tymon/jwt-auth for Laravel (fallback: Laravel Sanctum if a version 
+conflict is found). The token is returned to the client on login and sent 
+back as an Authorization: Bearer header on every authenticated 
+request. An auth:api middleware validates the token and resolves the 
+current user on each request; a separate PM-role middleware checks 
+the user's role claim before allowing access to /api/v1/admin/* routes. 
+Tokens expire after a configurable duration (default 60 minutes). 
+Refresh token logic is a post-MVP feature. 
+Database 
+MySQL 
+All schema changes via Laravel migrations only — no manual 
+phpMyAdmin schema edits in production. phpMyAdmin used for 
+inspection and debugging during development only. 
+API Testing 
+Postman 
+Postman collections committed to the repository for all eight 
+endpoints — trainee routes and admin routes in separate collections. 
+QA runs the automated suite before each production deployment. 
+Version Control & 
+CI/CD 
+Git + GitHub 
+Feature branches → staging branch → main. PM manages branch 
+protection on main. No direct pushes to main. All merges require at 
+least one approved pull request review from the Lead Developer. 
+Design 
+Figma 
+UI/UX designer delivers Figma files covering all screens: landing 
+page, node-tree, module reader, progress dashboard, and admin 
+CMS. Designs must include node state variants (Active, Locked, 
+Completed) before frontend build begins. 
+Documentation 
+Standards 
+In-line code 
+documentation 
+Detailed in-line documentation is required throughout development: 
+JSDoc-style comments on React components, hooks, and non-trivial 
+functions; PHPDoc blocks on all Laravel controllers, models, and 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 5 
+methods describing purpose, parameters, and return values. Every 
+API endpoint must be documented in-line in addition to its Postman 
+entry. Enforced by the Lead Developer during pull request review. 
+5. Team Roles and Responsibilities 
+Role 
+Responsibilities 
+IT Project Manager (PM) 
+ 
+JUAN MIGUEL 
+FEGALAN 
+Owns the project charter. Coordinates sprint milestones and tracks velocity. Establishes and 
+maintains the ticket board. Defines markdown content templates for curriculum nodes. Leads 
+visual design handoffs between UI/UX and development. Manages GitHub branch protection 
+and merge approval. Communicates project status to Certicode leadership. Holds the sole 
+authority to approve production deployments. 
+Full Stack Developer 
+ 
+VINCE GONZAGA (point 
+person) 
+DECAR SANCHEZ 
+Primary technical authorities. Owns the main branch and reviews all pull requests. 
+Coordinates integration between frontend and backend teams. Resolves cross-team blockers. 
+Makes architectural decisions on component structure, API design, and database schema. 
+Reports directly to the PM on technical progress. Supports both frontend and backend 
+workstreams as capacity demands. Primary responsibility during Sprint 1 is the dynamic node-
+tree component and its API integration. Assists with frontend-backend integration across 
+Sprint 3. 
+Backend Developer 
+ 
+ZRYUS CLAVO (backup 
+point person) 
+NINA ARIOSA 
+Owns all Laravel API development. Writes and runs migrations. Builds Eloquent models and 
+relationships. Implements JWT authentication and PM role middleware. Develops all eight 
+REST API endpoints. Maintains the Postman collection and commits it to the repository. 
+Frontend Developer 
+ 
+JONATHAN MARISTELA 
+Implements all React components from Figma designs using Tailwind CSS. Builds the 
+interactive node-tree component, module reader, progress checklist, and admin CMS UI. 
+Integrates frontend views with backend API endpoints via Axios or Fetch. Responsible for 
+responsive layout across all breakpoints. 
+UI/UX Designer 
+ 
+JULIUS FURIGAY 
+Produces Figma prototypes for all platform screens. Designs the visual node-tree layout, 
+including node progression states (Active, Locked, Completed). Delivers complete, annotated 
+Figma files to the development team before each sprint's build phase begins. Participates in 
+design QA review before the final launch. 
+Quality Assurance (QA) 
+ 
+ALFONSO PAULO 
+LEONARD 
+MANGCALIMOT 
+Formulates manual test cases for all user-facing features. Validates responsive viewports 
+across mobile, tablet, and desktop. Runs automated Postman collections against all eight API 
+endpoints. Conducts cross-browser compatibility testing. Participates in the security review 
+covering JWT token handling, XSS risks, and SQL injection surface. Issues written sign-off 
+reports before each production push. 
+IT Support 
+ 
+KATE WINSLET BAWAG 
+Assists QA and the PM with documentation-based testing — validating that module reader 
+content, admin CMS guides, and onboarding docs are accurate and complete. Provides first-
+line client and internal-user troubleshooting for platform access, login, and technical issues. 
+Supports marketing of the platform by maintaining demo environments and assisting with 
+client-facing walkthroughs during sales engagements. 
+6. Deliverables 
+# 
+Deliverable 
+Description 
+Due 
+Owner 
+D1 
+Project Charter (this 
+document) 
+Signed and distributed to all team 
+members before Sprint 1 begins. 
+Jul 22 
+PM 
+D2 
+Figma Designs — Sprint 1 
+Screens 
+Landing page, role catalog, and node-
+tree interface with all node state variants. 
+Jul 24 
+UI/UX 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 6 
+D3 
+Sprint 1 Build — Public 
+Frontend + Auth API 
+Public landing page, node-tree 
+component, Laravel auth setup, and two 
+public API endpoints live on staging. 
+Jul 29 
+Lead Dev 
+D4 
+Figma Designs — Sprint 2 
+Screens 
+Module reader, progress tracker, and 
+user profile dashboard. 
+Jul 27 
+UI/UX 
+D5 
+Sprint 2 Build — 
+Authenticated Portal 
+Module reader, progress checklist, 
+toggle-complete API, user profile metrics 
+live on staging. 
+Aug 4 
+Lead Dev 
+D6 
+Figma Designs — Admin 
+CMS Screens 
+Admin dashboard UI for track creation, 
+node management, and content editing. 
+Aug 3 
+UI/UX 
+D7 
+Sprint 3 Build — Admin 
+CMS + Full Integration 
+All four admin API endpoints, PM role 
+middleware, CMS frontend, and full 
+frontend-backend integration live on 
+staging. 
+Aug 8 
+Lead Dev 
+D8 
+Postman Collections (Both 
+Suites) 
+Trainee routes and admin routes 
+collections committed to the repository 
+and passing all automated tests. 
+Aug 8 
+BE Dev / 
+QA 
+D9 
+QA Sign-Off Reports 
+Written reports for Sprint 2 staging 
+review and final pre-launch review. No 
+critical issues unresolved at launch. 
+Aug 9 
+QA 
+D10 
+Production Deployment 
+All features live on the production 
+environment. PM issues go-live approval 
+after QA sign-off. 
+Aug 10 
+PM + Lead 
+Dev 
+7. Sprint Plan 
+Sprint 
+Dates 
+Goal 
+Key Outputs 
+Phase 0 
+Jul 22–23 
+Project kick-off, environment 
+setup, and team alignment. 
+Charter signed off; GitHub repo 
+configured; dev environments 
+operational; sprint board initialised. 
+Sprint 1 
+Jul 23–29 
+Public frontend live and 
+authentication foundation in 
+place. 
+Role catalog page; interactive node-
+tree component; Laravel JWT auth; 
+GET /tracks and POST /auth/login 
+endpoints. 
+Sprint 2 
+Jul 28–Aug 4 
+Authenticated learning portal 
+functional with real-time 
+progress tracking. 
+Module reader (Markdown); progress 
+checklist; GET /tracks/{id}/nodes; 
+POST /nodes/{id}/toggle-complete; 
+user profile metrics. 
+Sprint 3 
+Aug 3–8 
+Admin CMS fully operational 
+and all systems integrated. 
+Four admin API endpoints; PM role 
+middleware; CMS dashboard UI; 
+complete frontend-backend 
+integration; Postman collections 
+finalised. 
+QA & 
+Launch 
+Aug 7–10 
+All features tested, signed off, 
+and deployed to production. 
+Manual and automated test results; 
+security review; QA sign-off reports; 
+production go-live. 
+Note: Sprints 2 and 3 overlap by two days (Jul 28–29 and Aug 3–4) to allow backend work on Sprint 3 to begin while 
+Sprint 2 frontend integration completes. This is intentional and requires the Lead Developer to coordinate task 
+assignments carefully across the overlap window. 
+ 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 7 
+8. Gantt Chart 
+The chart below runs from Tuesday, July 22 to Monday, August 10 — 20 calendar days. Grey cells are weekends 
+(no scheduled development). Colour coding: Blue = Sprint 1, Teal = Sprint 2, Purple = Sprint 3, Green = QA, Light 
+blue = Milestone/Deploy, Grey = Infrastructure & Setup. 
+ 
+Sprint 1 
+Sprint 2 
+Sprint 3 
+QA 
+Deploy 
+Infrastructure 
+ 
+Task 
+JULY 2026 
+AUGUST 2026 
+ 
+22 
+23 
+24 
+25 
+26 
+27 
+28 
+29 
+30 
+31 
+1 
+2 
+3 
+4 
+5 
+6 
+7 
+8 
+9 
+10 
+PHASE 0 — PROJECT KICK-OFF & ENVIRONMENT SETUP (Jul 22–23) 
+Charter sign-off & repo setup 
+Dev environment config (Vite, 
+Laravel, MySQL) 
+GitHub org setup & branch 
+protection rules 
+Sprint board initialization (tickets) 
+SPRINT 1 — PUBLIC FRONTEND & AUTH FOUNDATION (Jul 23–29) 
+Figma design: landing page, role 
+catalog, node-tree UI 
+Figma design: module reader, 
+progress tracker 
+React scaffold: Vite + Tailwind + 
+routing setup 
+Role-Based Catalog landing page 
+(public) 
+Interactive Node-Tree component 
+(visual map) 
+Laravel: migrations (users, profiles, 
+tracks, nodes, user_progress) 
+Laravel: JWT auth (login, register, 
+middleware) 
+API: POST /auth/login + GET 
+/tracks 
+SPRINT 2 — AUTHENTICATED PORTAL & PROGRESS TRACKING (Jul 28–Aug 4) 
+Module Reader interface 
+(Markdown renderer) 
+Progress checklist + node toggle UI 
+API: GET /tracks/{id}/nodes (with 
+completion state) 
+API: POST /nodes/{id}/toggle-
+complete 
+User profile & progression metrics 
+dashboard 
+Route guards (authenticated vs. 
+public views) 
+Postman collection: trainee route 
+tests 
+SPRINT 3 — ADMIN CMS & INTEGRATION (Aug 3–8) 
+Admin CMS dashboard UI (track & 
+node management) 
+API: POST /admin/tracks 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 8 
+API: POST /admin/nodes + PUT 
+/admin/nodes/{id} 
+API: DELETE /admin/nodes/{id} 
+PM role enforcement middleware 
+(JWT + role check) 
+Frontend-backend integration (all 
+routes) 
+Postman collection: admin route 
+tests 
+QA, HARDENING & LAUNCH (Aug 7–10) 
+Manual QA: responsive viewports 
+(mobile/tablet/desktop) 
+Automated Postman suite: all API 
+validation routines 
+Cross-browser testing 
+Security review: JWT expiry, SQL 
+injection, XSS 
+Bug fixes & staging sign-off 
+Production deployment 
+9. RACI Matrix 
+R = Responsible (executes the work). A = Accountable (owns the outcome; approves). C = Consulted (must provide 
+input before action). I = Informed (notified of completion). R/A = single person both executes and owns. 
+ 
+Activity 
+PM 
+Lead 
+Dev 
+BE 
+Dev 
+FE 
+Dev 
+Full 
+Stack 
+UI/UX 
+QA 
+All 
+Devs 
+PROJECT MANAGEMENT & SETUP 
+Charter creation & maintenance 
+R/A 
+ 
+ 
+ 
+ 
+ 
+I 
+ 
+Sprint board setup & ticket 
+management 
+R/A 
+C 
+I 
+I 
+I 
+I 
+I 
+ 
+GitHub repo & branch protection 
+setup 
+R/A 
+C 
+ 
+ 
+ 
+ 
+ 
+ 
+Stakeholder communication & 
+milestone reports 
+R/A 
+I 
+I 
+I 
+I 
+I 
+I 
+ 
+Production deployment approval 
+A 
+R 
+C 
+C 
+C 
+ 
+C 
+ 
+DESIGN & UI/UX 
+Figma: landing page & role 
+catalog 
+A 
+ 
+ 
+C 
+ 
+R 
+ 
+ 
+Figma: node-tree visual interface 
+A 
+C 
+ 
+C 
+ 
+R 
+ 
+ 
+Figma: module reader & progress 
+tracker 
+A 
+ 
+ 
+C 
+ 
+R 
+ 
+ 
+Figma: admin CMS dashboard 
+A 
+C 
+ 
+C 
+ 
+R 
+ 
+ 
+Node state design (Active, 
+Locked, Completed) 
+A 
+ 
+ 
+ 
+ 
+R 
+C 
+ 
+Design QA & handoff review 
+A 
+C 
+ 
+R 
+ 
+C 
+ 
+ 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 9 
+FRONTEND DEVELOPMENT 
+React + Vite + Tailwind scaffold & 
+routing 
+I 
+A 
+ 
+R 
+C 
+C 
+ 
+ 
+Role-Based Catalog landing page 
+I 
+A 
+ 
+R 
+C 
+C 
+ 
+ 
+Interactive Node-Tree component 
+I 
+A 
+ 
+R 
+R 
+C 
+ 
+ 
+Module Reader (Markdown 
+renderer) 
+I 
+A 
+ 
+R 
+C 
+ 
+ 
+ 
+Progress checklist & node toggle 
+UI 
+I 
+A 
+ 
+R 
+C 
+ 
+ 
+ 
+User profile & progression metrics 
+dashboard 
+I 
+A 
+ 
+R 
+C 
+ 
+ 
+ 
+Admin CMS frontend (tracks & 
+nodes UI) 
+I 
+A 
+ 
+R 
+C 
+C 
+ 
+ 
+Route guards (auth vs. public 
+views) 
+I 
+A 
+C 
+R 
+C 
+ 
+ 
+ 
+BACKEND DEVELOPMENT 
+MySQL schema & Laravel 
+migrations 
+I 
+A 
+R 
+ 
+C 
+ 
+ 
+ 
+JWT authentication (login, 
+middleware) 
+I 
+A 
+R 
+ 
+C 
+ 
+ 
+ 
+Eloquent models & relationships 
+I 
+A 
+R 
+ 
+C 
+ 
+ 
+ 
+API: POST /auth/login 
+I 
+A 
+R 
+ 
+ 
+ 
+C 
+ 
+API: GET /tracks & GET 
+/tracks/{id}/nodes 
+I 
+A 
+R 
+ 
+C 
+ 
+C 
+ 
+API: POST /nodes/{id}/toggle-
+complete 
+I 
+A 
+R 
+ 
+C 
+ 
+C 
+ 
+API: Admin routes (tracks CRUD, 
+nodes CRUD) 
+I 
+A 
+R 
+ 
+C 
+ 
+C 
+ 
+PM role enforcement middleware 
+I 
+A 
+R 
+ 
+ 
+ 
+C 
+ 
+Frontend-backend integration 
+I 
+A 
+R 
+R 
+R 
+ 
+C 
+ 
+QA & TESTING 
+Postman collection: trainee API 
+routes 
+I 
+A 
+C 
+ 
+C 
+ 
+R 
+ 
+Postman collection: admin API 
+routes 
+I 
+A 
+C 
+ 
+ 
+ 
+R 
+ 
+Manual QA: responsive viewports 
+A 
+C 
+ 
+C 
+ 
+C 
+R 
+ 
+Cross-browser compatibility 
+testing 
+A 
+ 
+ 
+ 
+ 
+ 
+R 
+ 
+Security review (JWT, XSS, SQL 
+injection) 
+A 
+C 
+R 
+ 
+C 
+ 
+R 
+ 
+QA sign-off report (Phase 1 & 
+Final) 
+A 
+C 
+ 
+ 
+ 
+ 
+R 
+ 
+ 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 10 
+10. Risk Register 
+Risk 
+Likelihood 
+Impact 
+Mitigation 
+Interactive node-tree 
+component takes longer than 
+estimated — it is the most 
+technically complex frontend 
+deliverable. 
+High 
+High 
+Assign the Full Stack Developer to support the 
+Frontend Developer on this component from day 
+one of Sprint 1. If still at risk by July 26, the Lead 
+Developer steps in and descopes non-critical 
+animations. 
+Sprint overlap (Jul 28–29, Aug 
+3–4) causes resource conflict 
+between Sprint 2 integration 
+and Sprint 3 backend build. 
+Medium 
+High 
+Lead Developer assigns the Backend Developer 
+exclusively to Sprint 3 prep during the overlap 
+window. Sprint 2 integration is handled by the Full 
+Stack Developer and Frontend Developer. 
+Figma designs not delivered 
+on time, blocking frontend 
+development from starting. 
+Medium 
+High 
+Design for Sprint 1 screens must be complete by 
+July 24 — two days into the project. PM escalates 
+on July 23 if the designer is behind. Frontend 
+developer begins React scaffold and routing while 
+awaiting designs. 
+JWT implementation issues 
+(tymon/jwt-auth compatibility 
+with current Laravel version) 
+delay the authentication layer. 
+Medium 
+Medium 
+Backend Developer verifies Laravel + tymon/jwt-
+auth version compatibility on July 22 during 
+environment setup, before any feature development 
+begins. Alternative: Laravel Sanctum with token-
+based stateless auth. 
+Markdown content for 
+roadmap_nodes is not yet 
+authored, leaving the Module 
+Reader with no real data for 
+QA testing. 
+High 
+Medium 
+PM prepares at least three complete node content 
+payloads per track as seed data before Sprint 2 
+begins (July 28). QA cannot meaningfully test the 
+module reader without real or seed content. 
+20-day timeline leaves no 
+buffer for illness or 
+unexpected developer 
+unavailability. 
+Low 
+High 
+Lead Developer holds full technical context across 
+all workstreams. Full Stack Developer serves as 
+secondary cover for both frontend and backend 
+tasks. PM descopes post-MVP features if a critical 
+developer is lost for more than two consecutive 
+days. 
+node-tree visual interface 
+requires a custom graph/tree 
+rendering approach; off-the-
+shelf React libraries may not 
+match the design 
+requirements. 
+Medium 
+Medium 
+Lead Developer evaluates candidate libraries 
+(React Flow, D3.js, custom SVG) by July 23 and 
+commits to a specific implementation approach 
+before Sprint 1 build begins. Avoids mid-sprint 
+library switches. 
+11. Constraints, Assumptions, and Dependencies 
+11.1 Constraints 
+• 
+Production deployment must occur by Monday, August 10, 2026. 
+• 
+All API routes must be stateless and JWT-secured. No session-based or cookie-based authentication. 
+• 
+All schema changes must go through Laravel migrations. Direct phpMyAdmin schema edits in production are 
+prohibited. 
+• 
+No direct pushes to the main branch. All changes merge via pull request with Full Stack, QA, and PM review. 
+• 
+Public user self-registration is not in scope. The PM provisions all accounts. 
+Project Charter — Certicode Academy 
+Certicode |  Jul 22 – Aug 10, 2026 
+Certicode Academy — Confidential — Internal Use Only 
+Page 11 
+11.2 Assumptions 
+• 
+The development environment (Node.js, PHP 8.1+, Composer, MySQL) is installed and verified by all 
+developers on July 22. 
+• 
+The UI/UX Designer delivers Sprint 1 Figma screens by July 24 and Sprint 2 screens by July 27. 
+• 
+The PM authors at least three complete node content payloads per track as seed data before July 28. 
+• 
+The hosting/deployment environment is already provisioned and accessible to the Lead Developer. 
+• 
+tymon/jwt-auth is compatible with the Laravel version in use, or the team switches to Laravel Sanctum if a 
+conflict is discovered on July 22. 
+11.3 Dependencies 
+• 
+Phase 0 environment setup must complete before any Sprint 1 feature development begins. 
+• 
+Figma designs must be finalised and handed off before the corresponding sprint's frontend build starts. 
+• 
+The Laravel authentication layer (JWT, user model, role middleware) must be functional before any 
+authenticated API endpoints are built in Sprint 2 and Sprint 3. 
+• 
+All API endpoints must pass Postman automated tests before QA issues sign-off and the PM approves the 
+production push. 
+12. Success Criteria 
+• 
+All five MVP features (role catalog, node-tree, module reader, progress tracking, admin CMS) are functional 
+on production by August 10. 
+• 
+All eight REST API endpoints return correct responses and pass all automated Postman tests. 
+• 
+JWT authentication correctly restricts authenticated routes from unauthenticated requests, and admin routes 
+from non-PM users. 
+• 
+The node-tree interface renders correctly and responsively across mobile, tablet, and desktop breakpoints. 
+• 
+The user_progress table correctly logs completion timestamps and the frontend reflects progress state in real 
+time. 
+• 
+QA Tester issues a written sign-off report with no unresolved critical issues before the production push. 
+• 
+PM approves the production deployment after confirming QA sign-off 
